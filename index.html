@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#020604">
+  <title>Password Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="screen" aria-live="polite">
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="intro" id="intro">CREATED BY SEYREN</div>
+    <section class="stage code-stage" id="codeStage" aria-label="Animated code sequence">
+      <div class="topline"><span class="dot"></span> SYSTEM CONSOLE <span class="right">SESSION 001</span></div>
+      <div class="code-window" id="codeWindow"></div>
+      <div class="statusline"><span>INITIALIZING SEQUENCE</span><span id="codeTimer">00:05</span></div>
+    </section>
+    <section class="stage loading-stage" id="loadingStage" aria-label="Loading animation">
+      <div class="loading-label">PROCESSING DATA</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-meta"><span id="progressPercent">0%</span><span>PLEASE WAIT</span></div>
+    </section>
+    <section class="stage password-stage" id="passwordStage" aria-label="Fictional password character simulation">
+      <div class="password-heading">PASSWORD</div>
+      <div class="character-grid" id="characterGrid"></div>
+      <div class="password-footer"><span class="pulse"></span> DECRYPTION SEQUENCE RUNNING</div>
+    </section>
+    <section class="stage complete-stage" id="completeStage" aria-label="Simulation complete">
+      <div class="complete-mark">✓</div>
+      <h1>PASSWORD EXTRACTION<br>COMPLETE</h1>
+      <div class="complete-line"></div>
+      <p>PROCESS FINISHED <span>•</span> 100%</p>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
