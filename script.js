@@ -33,10 +33,12 @@
       masterGain = audioContext.createGain();
       masterGain.gain.value = 0.16;
       masterGain.connect(audioContext.destination);
+      // Mark the gesture as the unlock attempt immediately; resume the context
+      // before scheduling the confirmation tone.
+      audioEnabled = true;
       audioContext.resume().then(() => {
-        audioEnabled = true;
         playTone(660, 0.09, 'sine', 0.045, 880);
-      }).catch(() => {});
+      }).catch(() => { audioEnabled = false; });
     } catch (_) { /* Keep the visual simulation working if audio is unavailable. */ }
   }
 
@@ -69,7 +71,12 @@
   }
 
   function startWarningSiren() {
-    if (!audioEnabled || !audioContext || sirenOscillator) return;
+    if (!audioContext || sirenOscillator) return;
+    if (audioContext.state === 'suspended') {
+      audioContext.resume().then(() => startWarningSiren()).catch(() => {});
+      return;
+    }
+    if (!audioEnabled) return;
     const now = audioContext.currentTime;
     sirenOscillator = audioContext.createOscillator();
     sirenGain = audioContext.createGain();
@@ -138,6 +145,10 @@
         progressPercent.textContent = Math.floor(progress * 100) + '%';
         if (progress >= 0.5 && !loadingStage.classList.contains('breach')) {
           loadingStage.classList.add('breach');
+          // Force the visible bar to red directly, independent of stylesheet caching.
+          progressFill.style.background = '#ff2525';
+          progressFill.style.boxShadow = '0 0 16px rgba(255,37,37,.8)';
+          progressPercent.style.color = '#ff5555';
           startWarningSiren();
           playTone(180, 0.32, 'sawtooth', 0.045, 90, 0.05);
         }
