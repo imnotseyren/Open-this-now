@@ -16,6 +16,80 @@
   const show = (element) => element.classList.add('visible');
   const hide = (element) => { element.classList.remove('visible'); element.style.visibility = 'hidden'; };
 
+  // Browser-generated SFX. Audio starts only after the visitor's first tap/click/key press,
+  // because browsers block autoplay audio until a user gesture.
+  let audioContext = null;
+  let masterGain = null;
+  let audioEnabled = false;
+  let sirenOscillator = null;
+  let sirenGain = null;
+
+  function enableAudio() {
+    if (audioEnabled) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    try {
+      audioContext = new AudioContextClass();
+      masterGain = audioContext.createGain();
+      masterGain.gain.value = 0.16;
+      masterGain.connect(audioContext.destination);
+      audioContext.resume().then(() => {
+        audioEnabled = true;
+        playTone(660, 0.09, 'sine', 0.045, 880);
+      }).catch(() => {});
+    } catch (_) { /* Keep the visual simulation working if audio is unavailable. */ }
+  }
+
+  window.addEventListener('pointerdown', enableAudio, { once: true, passive: true });
+  window.addEventListener('keydown', enableAudio, { once: true });
+
+  function playTone(frequency, duration = 0.12, wave = 'sine', volume = 0.07, endFrequency = null, delay = 0) {
+    if (!audioEnabled || !audioContext || !masterGain) return;
+    const now = audioContext.currentTime + delay;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = wave;
+    oscillator.frequency.setValueAtTime(frequency, now);
+    if (endFrequency) oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), now + duration);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume), now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    oscillator.connect(gain);
+    gain.connect(masterGain);
+    oscillator.start(now);
+    oscillator.stop(now + duration + 0.025);
+  }
+
+  function playNoiseClick() {
+    playTone(1150 + Math.random() * 500, 0.035, 'square', 0.018, 700);
+  }
+
+  function playTransition() {
+    playTone(240, 0.28, 'sawtooth', 0.035, 720);
+  }
+
+  function startWarningSiren() {
+    if (!audioEnabled || !audioContext || sirenOscillator) return;
+    const now = audioContext.currentTime;
+    sirenOscillator = audioContext.createOscillator();
+    sirenGain = audioContext.createGain();
+    sirenOscillator.type = 'sine';
+    sirenOscillator.frequency.setValueAtTime(520, now);
+    for (let t = 0; t < 2.7; t += 0.9) {
+      sirenOscillator.frequency.linearRampToValueAtTime(880, now + t + 0.45);
+      sirenOscillator.frequency.linearRampToValueAtTime(520, now + t + 0.9);
+    }
+    sirenGain.gain.setValueAtTime(0.0001, now);
+    sirenGain.gain.linearRampToValueAtTime(0.075, now + 0.12);
+    sirenGain.gain.setValueAtTime(0.075, now + 2.35);
+    sirenGain.gain.linearRampToValueAtTime(0.0001, now + 2.8);
+    sirenOscillator.connect(sirenGain);
+    sirenGain.connect(masterGain);
+    sirenOscillator.start(now);
+    sirenOscillator.stop(now + 2.85);
+    sirenOscillator.onended = () => { sirenOscillator = null; sirenGain = null; };
+  }
+
   const codeTemplates = [
     '>> boot.sequence.initialize();',
     '>> loading.kernel.modules [ OK ]',
@@ -34,7 +108,7 @@
   ];
 
   async function runCodeStage() {
-    show(codeStage);
+    show(codeStage);\n    playTransition();
     const start = Date.now();
     let count = 0;
     while (Date.now() - start < 5000) {
@@ -52,7 +126,7 @@
   }
 
   async function runLoadingStage() {
-    show(loadingStage);
+    show(loadingStage);\n    playTone(330, 0.35, 'triangle', 0.045, 490);
     const start = performance.now();
     const duration = 5000;
     await new Promise(resolve => {
@@ -61,14 +135,14 @@
         progressFill.style.width = (progress * 100).toFixed(1) + '%';
         progressPercent.textContent = Math.floor(progress * 100) + '%';
         if (progress >= 0.5 && !loadingStage.classList.contains('breach')) {
-          loadingStage.classList.add('breach');
+          loadingStage.classList.add('breach');\n          startWarningSiren();\n          playTone(180, 0.32, 'sawtooth', 0.045, 90, 0.05);
         }
         if (progress < 1) requestAnimationFrame(frame); else resolve();
       }
       requestAnimationFrame(frame);
     });
     await sleep(180);
-    loadingStage.classList.add('exit');
+    playTransition();\n    loadingStage.classList.add('exit');
     await sleep(580);
     hide(loadingStage);
     loadingStage.classList.remove('exit');
@@ -90,12 +164,12 @@
 
   async function runPasswordStage() {
     buildCharacterGrid();
-    show(passwordStage);
+    show(passwordStage);\n    playTone(520, 0.12, 'triangle', 0.045, 780);\n    playTone(780, 0.16, 'triangle', 0.04, 1040, 0.13);
     const spans = [...characterGrid.querySelectorAll('span')];
     const start = Date.now();
     while (Date.now() - start < 10000) {
       const changes = Math.floor(spans.length * 0.22);
-      for (let i = 0; i < changes; i++) {
+      if (Math.random() < 0.42) playNoiseClick();\n      for (let i = 0; i < changes; i++) {
         const span = spans[Math.floor(Math.random() * spans.length)];
         span.textContent = randomChar();
         span.classList.add('changed');
@@ -111,7 +185,7 @@
     await runCodeStage();
     await runLoadingStage();
     await runPasswordStage();
-    show(completeStage);
+    show(completeStage);\n    playTone(523.25, 0.28, 'sine', 0.055);\n    playTone(659.25, 0.32, 'sine', 0.05, null, 0.16);\n    playTone(783.99, 0.5, 'sine', 0.05, null, 0.34);
   }
 
   start();
