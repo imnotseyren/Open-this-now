@@ -1,0 +1,50 @@
+:root { color-scheme: dark; --green:#4dff91; --dim:#1d9b58; --blue:#168cff; }
+* { box-sizing:border-box; }
+html,body { margin:0; min-height:100%; width:100%; background:#020604; }
+body { min-height:100svh; overflow:hidden; color:var(--green); font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace; }
+.screen { position:relative; width:100%; min-height:100svh; overflow:hidden; display:grid; place-items:center; padding:24px; background:radial-gradient(ellipse at center,#06140c 0%,#020604 64%,#000 100%); }
+.scanlines { pointer-events:none; position:absolute; inset:0; z-index:8; opacity:.12; background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.65) 4px 5px); }
+.intro { position:absolute; z-index:5; top:calc(50% - 17px); left:0; width:100%; text-align:center; color:#e5fff0; letter-spacing:.25em; font-size:clamp(13px,3vw,22px); text-shadow:0 0 18px var(--green); opacity:0; animation:introFlash 1.8s ease forwards; }
+.stage { position:absolute; width:min(850px,92vw); opacity:0; visibility:hidden; }
+.code-stage { top:50%; transform:translateY(-50%); }
+.topline,.statusline { display:flex; align-items:center; gap:10px; color:#55c985; font-size:11px; letter-spacing:.14em; border-bottom:1px solid rgba(77,255,145,.22); padding:0 0 12px; }
+.right { margin-left:auto; }
+.dot,.pulse { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 12px var(--green); }
+.code-window { height:min(48vh,390px); overflow:hidden; padding:18px 4px; color:#4dff91; font-size:clamp(10px,1.8vw,14px); line-height:1.9; text-shadow:0 0 8px rgba(77,255,145,.35); }
+.code-line { white-space:pre; opacity:0; animation:lineIn .18s ease forwards; }
+.statusline { border:0; border-top:1px solid rgba(77,255,145,.22); padding:12px 0 0; justify-content:space-between; }
+.loading-stage { top:50%; left:50%; transform:translate(-50%,-50%) scale(.96); width:min(620px,82vw); }
+.loading-label { text-align:center; color:#d9efff; font-size:clamp(13px,2.5vw,18px); letter-spacing:.22em; margin-bottom:22px; }
+.progress-track { height:12px; border:1px solid rgba(64,165,255,.7); padding:2px; background:#06101b; box-shadow:0 0 22px rgba(22,140,255,.15),inset 0 0 10px #000; }
+.progress-fill { width:0; height:100%; background:linear-gradient(90deg,#0873db,#57c2ff); box-shadow:0 0 15px #168cff; }
+.progress-meta { display:flex; justify-content:space-between; color:#70bfff; font-size:11px; letter-spacing:.16em; margin-top:12px; }
+.password-stage { top:11%; left:50%; transform:translateX(-50%); width:min(900px,92vw); }
+.password-heading { text-align:center; font-size:clamp(36px,9vw,76px); font-weight:800; letter-spacing:.16em; color:#e8fff0; text-shadow:0 0 12px #37ff88,0 0 34px rgba(55,255,136,.45); margin-bottom:clamp(22px,5vh,44px); }
+.character-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 16px; }
+.character-row { min-width:0; overflow:hidden; padding:12px 7px; border:1px solid rgba(77,255,145,.18); background:rgba(5,25,14,.55); color:#58ff9a; text-align:center; font-size:clamp(11px,2.1vw,17px); letter-spacing:.12em; text-shadow:0 0 9px rgba(77,255,145,.55); }
+.character-row span { display:inline-block; min-width:.65em; transition:color .12s,text-shadow .12s; }
+.character-row span.changed { color:#eafff1; text-shadow:0 0 12px white; }
+.password-footer { margin-top:30px; text-align:center; color:#399c61; font-size:10px; letter-spacing:.18em; }
+.password-footer .pulse { margin-right:8px; animation:pulse 1s infinite; }
+.complete-stage { top:50%; left:50%; transform:translate(-50%,-50%) scale(.94); text-align:center; width:min(800px,92vw); }
+.complete-mark { display:grid; place-items:center; margin:0 auto 24px; width:62px; height:62px; border:1px solid var(--green); border-radius:50%; font-size:34px; color:var(--green); box-shadow:0 0 24px rgba(77,255,145,.3),inset 0 0 18px rgba(77,255,145,.12); }
+.complete-stage h1 { margin:0; color:#eafff1; font-size:clamp(25px,6vw,54px); line-height:1.25; letter-spacing:.09em; text-shadow:0 0 20px rgba(77,255,145,.4); }
+.complete-line { width:min(300px,55vw); height:2px; margin:28px auto 18px; background:linear-gradient(90deg,transparent,var(--green),transparent); box-shadow:0 0 14px var(--green); }
+.complete-stage p { color:#56bd7f; font-size:11px; letter-spacing:.2em; }
+.complete-stage p span { color:#eafff1; padding:0 8px; }
+.visible { visibility:visible; opacity:1; }
+.code-stage.visible { animation:stageIn .45s ease forwards; }
+.loading-stage.visible { animation:loadIn .55s ease forwards; }
+.loading-stage.exit { animation:loadOut .55s ease forwards; }
+.password-stage.visible { animation:passwordIn .6s ease forwards; }
+.complete-stage.visible { animation:completeIn .7s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes introFlash { 0%{opacity:0;transform:scale(.96)} 18%,75%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(1.04)} }
+@keyframes lineIn { to{opacity:1} }
+@keyframes stageIn { from{opacity:0;filter:blur(5px)} to{opacity:1;filter:blur(0)} }
+@keyframes loadIn { from{opacity:0;transform:translate(-50%,-45%) scale(.94)} to{opacity:1;transform:translate(-50%,-50%) scale(1)} }
+@keyframes loadOut { to{opacity:0;transform:translate(-50%,-58%) scale(.98);visibility:hidden} }
+@keyframes passwordIn { from{opacity:0;transform:translate(-50%,18px);filter:blur(5px)} to{opacity:1;transform:translate(-50%,0);filter:blur(0)} }
+@keyframes completeIn { from{opacity:0;transform:translate(-50%,-46%) scale(.94);filter:blur(8px)} to{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)} }
+@keyframes pulse { 50%{opacity:.3;box-shadow:0 0 2px var(--green)} }
+@media(max-width:560px) { .screen{padding:16px}.code-window{height:46vh}.character-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.character-row{padding:10px 4px}.password-stage{top:12%}.password-heading{letter-spacing:.1em}.topline,.statusline{font-size:9px} }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important} }
