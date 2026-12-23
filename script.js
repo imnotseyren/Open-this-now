@@ -60,6 +60,9 @@
         const progress = Math.min(1, (now - start) / duration);
         progressFill.style.width = (progress * 100).toFixed(1) + '%';
         progressPercent.textContent = Math.floor(progress * 100) + '%';
+        if (progress >= 0.5 && !loadingStage.classList.contains('breach')) {
+          loadingStage.classList.add('breach');
+        }
         if (progress < 1) requestAnimationFrame(frame); else resolve();
       }
       requestAnimationFrame(frame);
