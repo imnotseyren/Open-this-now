@@ -108,7 +108,8 @@
   ];
 
   async function runCodeStage() {
-    show(codeStage);\n    playTransition();
+    show(codeStage);
+    playTransition();
     const start = Date.now();
     let count = 0;
     while (Date.now() - start < 5000) {
@@ -126,7 +127,8 @@
   }
 
   async function runLoadingStage() {
-    show(loadingStage);\n    playTone(330, 0.35, 'triangle', 0.045, 490);
+    show(loadingStage);
+    playTone(330, 0.35, 'triangle', 0.045, 490);
     const start = performance.now();
     const duration = 5000;
     await new Promise(resolve => {
@@ -135,14 +137,17 @@
         progressFill.style.width = (progress * 100).toFixed(1) + '%';
         progressPercent.textContent = Math.floor(progress * 100) + '%';
         if (progress >= 0.5 && !loadingStage.classList.contains('breach')) {
-          loadingStage.classList.add('breach');\n          startWarningSiren();\n          playTone(180, 0.32, 'sawtooth', 0.045, 90, 0.05);
+          loadingStage.classList.add('breach');
+          startWarningSiren();
+          playTone(180, 0.32, 'sawtooth', 0.045, 90, 0.05);
         }
         if (progress < 1) requestAnimationFrame(frame); else resolve();
       }
       requestAnimationFrame(frame);
     });
     await sleep(180);
-    playTransition();\n    loadingStage.classList.add('exit');
+    playTransition();
+    loadingStage.classList.add('exit');
     await sleep(580);
     hide(loadingStage);
     loadingStage.classList.remove('exit');
@@ -164,12 +169,15 @@
 
   async function runPasswordStage() {
     buildCharacterGrid();
-    show(passwordStage);\n    playTone(520, 0.12, 'triangle', 0.045, 780);\n    playTone(780, 0.16, 'triangle', 0.04, 1040, 0.13);
+    show(passwordStage);
+    playTone(520, 0.12, 'triangle', 0.045, 780);
+    playTone(780, 0.16, 'triangle', 0.04, 1040, 0.13);
     const spans = [...characterGrid.querySelectorAll('span')];
     const start = Date.now();
     while (Date.now() - start < 10000) {
       const changes = Math.floor(spans.length * 0.22);
-      if (Math.random() < 0.42) playNoiseClick();\n      for (let i = 0; i < changes; i++) {
+      if (Math.random() < 0.42) playNoiseClick();
+      for (let i = 0; i < changes; i++) {
         const span = spans[Math.floor(Math.random() * spans.length)];
         span.textContent = randomChar();
         span.classList.add('changed');
@@ -185,7 +193,10 @@
     await runCodeStage();
     await runLoadingStage();
     await runPasswordStage();
-    show(completeStage);\n    playTone(523.25, 0.28, 'sine', 0.055);\n    playTone(659.25, 0.32, 'sine', 0.05, null, 0.16);\n    playTone(783.99, 0.5, 'sine', 0.05, null, 0.34);
+    show(completeStage);
+    playTone(523.25, 0.28, 'sine', 0.055);
+    playTone(659.25, 0.32, 'sine', 0.05, null, 0.16);
+    playTone(783.99, 0.5, 'sine', 0.05, null, 0.34);
   }
 
   start();
